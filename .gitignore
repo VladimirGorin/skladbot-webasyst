@@ -1,0 +1,26 @@
+# Webasyst runtime
+wa-cache/
+wa-data/
+wa-log/
+wa-config/
+wa-content/plugins/
+wa-installer/
+*.log
+*.sql
+*.sql.gz
+
+# Docker
+docker/mysql/init/*.sql
+docker/mysql/init/*.sql.gz
+docker/db_data/
+.env
+
+# OS / IDE
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# PHP
+vendor/
+composer.lock

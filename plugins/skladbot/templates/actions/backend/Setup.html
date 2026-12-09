@@ -1,0 +1,61 @@
+<div class="block">
+    <h1>Skladbot: настройки интеграции</h1>
+
+    <form id="skladbot-settings-form">
+        <div class="field">
+            <div class="name">base_url</div>
+            <div class="value">
+                <input type="text" name="base_url" value="{$base_url|escape}"
+                       placeholder="https://app.skladbot.ru/api/shop/v1" class="long">
+            </div>
+        </div>
+
+        <div class="field">
+            <div class="name">token</div>
+            <div class="value">
+                <input type="text" name="token" value="{$token|escape}"
+                       placeholder="skb_..." class="long">
+            </div>
+        </div>
+
+        <div class="field">
+            <div class="name">webhook_secret</div>
+            <div class="value">
+                <input type="text" name="webhook_secret" value="{$webhook_secret|escape}"
+                       placeholder="whsec_..." class="long">
+            </div>
+        </div>
+
+        <div class="field">
+            <div class="name">webhook_url</div>
+            <div class="value">
+                <input type="text" name="webhook_url" value="{$webhook_url|escape}"
+                       placeholder="https://e-zap.pro/skladbot/webhook" class="long">
+            </div>
+        </div>
+
+        <div class="field">
+            <div class="value submit">
+                <input type="submit" class="button green" value="Сохранить">
+                <em class="skladbot-save-msg" style="display:none; margin-left: 10px; color: green;">Сохранено</em>
+            </div>
+        </div>
+    </form>
+
+    <script>
+    $(function () {
+        $('#skladbot-settings-form').on('submit', function (e) {
+            e.preventDefault();
+            var $form = $(this);
+            var data = $form.serialize();
+            $.post('?plugin=skladbot&action=save', data, function (r) {
+                if (r.status === 'ok') {
+                    $form.find('.skladbot-save-msg').show().delay(2000).fadeOut();
+                } else {
+                    alert(r.error || 'Ошибка сохранения');
+                }
+            }, 'json');
+        });
+    });
+    </script>
+</div>

@@ -1,0 +1,33 @@
+services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-cs724146_ezap}
+      MYSQL_USER: ${MYSQL_USER:-webasyst}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-webasyst}
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    ports:
+      - "3307:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./mysql/init:/docker-entrypoint-initdb.d:ro
+
+  web:
+    build: ./php
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    volumes:
+      - ../../ezaptes-local/public_html:/var/www/html
+      - ../../plugins/skladbot:/var/www/html/wa-apps/shop/plugins/skladbot
+    environment:
+      APACHE_DOCUMENT_ROOT: /var/www/html
+    depends_on:
+      - db
+
+volumes:
+  db_data:
