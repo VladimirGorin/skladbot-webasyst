@@ -1,55 +1,61 @@
 <div class="block">
     <h1>Skladbot: настройки интеграции</h1>
 
-    <form id="skladbot-settings-form">
+    <form id="skladbot-settings-form" class="fields form custom-mt-16">
         <div class="field">
-            <div class="name">base_url</div>
+            <div class="name">
+                <label for="skladbot-base_url">base_url</label>
+            </div>
             <div class="value">
-                <input type="text" name="base_url" value="{$base_url|escape}"
-                       placeholder="https://app.skladbot.ru/api/shop/v1" class="long">
+                <input type="text" id="skladbot-base_url" name="base_url" value="{$base_url|escape}"
+                       placeholder="https://app.skladbot.ru/api/shop/v1" class="long bold">
+                <div class="hint">Адрес API склада</div>
             </div>
         </div>
 
         <div class="field">
-            <div class="name">token</div>
+            <div class="name">
+                <label for="skladbot-token">token</label>
+            </div>
             <div class="value">
-                <input type="text" name="token" value="{$token|escape}"
-                       placeholder="skb_..." class="long">
+                <input type="text" id="skladbot-token" name="token" value="{$token|escape}"
+                       placeholder="skb_..." class="long bold">
+                <div class="hint">Токен авторизации для API</div>
             </div>
         </div>
 
         <div class="field">
-            <div class="name">webhook_secret</div>
+            <div class="name">
+                <label for="skladbot-webhook_secret">webhook_secret</label>
+            </div>
             <div class="value">
-                <input type="text" name="webhook_secret" value="{$webhook_secret|escape}"
-                       placeholder="whsec_..." class="long">
+                <input type="text" id="skladbot-webhook_secret" name="webhook_secret" value="{$webhook_secret|escape}"
+                       placeholder="whsec_..." class="long bold">
+                <div class="hint">Секрет для проверки подписи вебхуков</div>
             </div>
         </div>
 
         <div class="field">
-            <div class="name">webhook_url</div>
+            <div class="name">
+                <label for="skladbot-webhook_url">webhook_url</label>
+            </div>
             <div class="value">
-                <input type="text" name="webhook_url" value="{$webhook_url|escape}"
-                       placeholder="https://e-zap.pro/skladbot/webhook" class="long">
+                <input type="text" id="skladbot-webhook_url" name="webhook_url" value="{$webhook_url|escape}"
+                       placeholder="https://e-zap.pro/webhook.php" class="long bold">
+                <div class="hint">Публичный URL для приема событий от склада</div>
             </div>
         </div>
 
         <div class="field">
-            <div class="value submit">
+            <div class="value submit custom-mt-16">
                 <input type="submit" class="button green" value="Сохранить">
-                <em class="skladbot-save-msg" style="display:none; margin-left: 10px; color: green;">Сохранено</em>
-
+                <em class="skladbot-save-msg" style="display:none; margin-left: 10px; color: green;"><i class="fas fa-check"></i> Сохранено</em>
                 <input type="button" id="skladbot-ping-btn" class="button blue" value="Проверить подключение" style="margin-left: 10px;">
             </div>
         </div>
     </form>
 
-    <div id="skladbot-ping-result" style="margin-top: 20px; font-weight: bold;"></div>
-
-    <div style="margin-top: 20px; border-top: 1px solid #ccc; padding-top: 20px;">
-        <input type="button" id="skladbot-sync-btn" class="button green" value="Синхронизировать товары">
-        <div id="skladbot-sync-result" style="margin-top: 10px; font-weight: bold;"></div>
-    </div>
+    <div id="skladbot-ping-result" class="custom-mt-16" style="display:none;"></div>
 
     <script>
     $(function () {
@@ -72,45 +78,24 @@
             var $form = $('#skladbot-settings-form');
 
             $btn.prop('disabled', true).val('Проверка...');
-            $res.html('').css('color', 'inherit');
+            $res.hide().html('');
 
             var data = $form.serialize();
 
             $.post('?plugin=skladbot&module=backend&action=ping', data, function(r) {
                 $btn.prop('disabled', false).val('Проверить подключение');
+                $res.show();
 
                 if (r.status === 'ok' && r.data) {
                     var clientName = r.data.client ? r.data.client : 'неизвестно';
-                    $res.css('color', 'green').html('Успех. Клиент: ' + clientName);
+                    $res.html('<div class="wa-message success flexbox space-8"><div class="message-icon"><i class="fas fa-check-circle"></i></div><div class="message-text wide">Подключение успешно. Клиент: <b>' + clientName + '</b></div></div>');
                 } else {
                     var errMsg = r.error || r.message || 'Неизвестная ошибка';
-                    $res.css('color', 'red').html('Ошибка: ' + errMsg);
+                    $res.html('<div class="wa-message error flexbox space-8"><div class="message-icon"><i class="fas fa-exclamation-circle"></i></div><div class="message-text wide">Ошибка: ' + errMsg + '</div></div>');
                 }
             }, 'json').fail(function(xhr) {
                 $btn.prop('disabled', false).val('Проверить подключение');
-                var errMsg = xhr.responseJSON && xhr.responseJSON.error ? xhr.responseJSON.error : 'Ошибка сети';
-                $res.css('color', 'red').html('Ошибка: ' + errMsg);
-            });
-        });
-
-        $('#skladbot-sync-btn').on('click', function() {
-            var $btn = $(this);
-            var $res = $('#skladbot-sync-result');
-
-            $btn.prop('disabled', true).val('Синхронизация...');
-            $res.html('').css('color', 'inherit');
-
-            $.post('?plugin=skladbot&module=backend&action=syncAll', {}, function(r) {
-                $btn.prop('disabled', false).val('Синхронизировать товары');
-
-                if (r.status === 'ok' && r.data && r.data.message) {
-                    $res.css('color', 'green').html(r.data.message);
-                } else {
-                    $res.css('color', 'red').html('Ошибка: ' + (r.error || 'неизвестно'));
-                }
-            }, 'json').fail(function() {
-                $btn.prop('disabled', false).val('Синхронизировать товары');
-                $res.css('color', 'red').html('Ошибка сети');
+                $res.show().html('<div class="wa-message error flexbox space-8"><div class="message-icon"><i class="fas fa-exclamation-circle"></i></div><div class="message-text wide">Ошибка сети при запросе к серверу</div></div>');
             });
         });
     });

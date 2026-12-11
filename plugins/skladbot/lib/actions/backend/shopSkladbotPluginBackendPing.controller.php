@@ -15,7 +15,6 @@ class shopSkladbotPluginBackendPingController extends waJsonController
         $result = $api->ping();
 
         if (isset($result['error'])) {
-            // Вот тут важно: используем $this->errors, а не $this->response
             $this->errors = $result['error'];
         } else {
             $this->response = $result;
