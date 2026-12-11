@@ -1,5 +1,5 @@
 <?php
-class shopSkladbotPluginBackendSetupAction extends waViewAction
+class shopSkladbotPluginBackendSettingsAction extends waViewAction
 {
     public function execute()
     {
