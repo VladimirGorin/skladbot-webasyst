@@ -1,0 +1,88 @@
+<div class="block">
+    <h1>Skladbot: настройки интеграции</h1>
+
+    <form id="skladbot-settings-form" class="fields form custom-mt-16">
+        <div class="field">
+            <div class="name"><label for="skladbot-base_url">base_url</label></div>
+            <div class="value">
+                <input type="text" id="skladbot-base_url" name="base_url" value="{$base_url|escape}"
+                       placeholder="https://online.skladbot.ru/api/shop/v1" class="long bold">
+                <div class="hint">Адрес API склада</div>
+            </div>
+        </div>
+        <div class="field">
+            <div class="name"><label for="skladbot-token">token</label></div>
+            <div class="value">
+                <input type="text" id="skladbot-token" name="token" value="{$token|escape}"
+                       placeholder="skb_..." class="long bold">
+                <div class="hint">Токен авторизации для API</div>
+            </div>
+        </div>
+        <div class="field">
+            <div class="name"><label for="skladbot-webhook_secret">webhook_secret</label></div>
+            <div class="value">
+                <input type="text" id="skladbot-webhook_secret" name="webhook_secret" value="{$webhook_secret|escape}"
+                       placeholder="whsec_..." class="long bold">
+                <div class="hint">Секрет для проверки подписи вебхуков</div>
+            </div>
+        </div>
+        <div class="field">
+            <div class="name"><label for="skladbot-webhook_url">webhook_url</label></div>
+            <div class="value">
+                <input type="text" id="skladbot-webhook_url" name="webhook_url" value="{$webhook_url|escape}"
+                       placeholder="https://e-zap.pro/webhook.php" class="long bold">
+                <div class="hint">Публичный URL для приёма событий от склада</div>
+            </div>
+        </div>
+        <div class="field">
+            <div class="value submit custom-mt-16">
+                <input type="submit" class="button green" value="Сохранить">
+                <em class="skladbot-save-msg" style="display:none; margin-left: 10px; color: green;"><i class="fas fa-check"></i> Сохранено</em>
+                <input type="button" id="skladbot-ping-btn" class="button blue" value="Проверить подключение" style="margin-left: 10px;">
+            </div>
+        </div>
+    </form>
+
+    <div id="skladbot-ping-result" class="custom-mt-16" style="display:none;"></div>
+
+    <script>
+    $(function () {
+        $('#skladbot-settings-form').on('submit', function (e) {
+            e.preventDefault();
+            var $form = $(this);
+            $.post('?plugin=skladbot&module=backend&action=save', $form.serialize(), function (r) {
+                if (r.status === 'ok') {
+                    $form.find('.skladbot-save-msg').show().delay(2000).fadeOut();
+                } else {
+                    alert(r.error || 'Ошибка сохранения');
+                }
+            }, 'json');
+        });
+
+        $('#skladbot-ping-btn').on('click', function () {
+            var $btn = $(this);
+            var $res = $('#skladbot-ping-result');
+            var $form = $('#skladbot-settings-form');
+
+            $btn.prop('disabled', true).val('Проверка...');
+            $res.hide().html('');
+
+            $.post('?plugin=skladbot&module=backend&action=ping', $form.serialize(), function (r) {
+                $btn.prop('disabled', false).val('Проверить подключение');
+                $res.show();
+
+                if (r.status === 'ok' && r.data) {
+                    var client = r.data.client || 'неизвестно';
+                    $res.html('<div class="wa-message success flexbox space-8"><div class="message-icon"><i class="fas fa-check-circle"></i></div><div class="message-text wide">Подключение успешно. Клиент: <b>' + client + '</b></div></div>');
+                } else {
+                    var err = r.error || r.message || 'Неизвестная ошибка';
+                    $res.html('<div class="wa-message error flexbox space-8"><div class="message-icon"><i class="fas fa-exclamation-circle"></i></div><div class="message-text wide">Ошибка: ' + err + '</div></div>');
+                }
+            }, 'json').fail(function () {
+                $btn.prop('disabled', false).val('Проверить подключение');
+                $res.show().html('<div class="wa-message error">Ошибка сети</div>');
+            });
+        });
+    });
+    </script>
+</div>
