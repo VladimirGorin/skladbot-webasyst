@@ -65,11 +65,11 @@ if (isset($event['type']) && $event['type'] === 'stocks.updated') {
     $order_id = $mysqli->real_escape_string($event['data']['id']);
     $sb_status = $event['data']['status'];
 
-    // МАППИНГ СТАТУСОВ Skladbot -> Webasyst
+    // Map Skladbot statuses to Webasyst.
     $status_map = array(
         'new' => 'new',
-        'assembled' => 'processing', // В Webasyst это "В обработке" или "На сборку"
-        'shipped' => 'completed',  // Если статуса "Отправлен" нет, ставим "Выполнен"
+        'assembled' => 'processing', // Processing or assembly.
+        'shipped' => 'completed',  // Use completed when shipped is unavailable.
         'delivered' => 'completed',
         'cancelled' => 'cancelled'
     );

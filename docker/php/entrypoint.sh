@@ -1,8 +1,8 @@
 #!/bin/sh
 set -e
 
-# Запускаем cron в фоне
+# Start cron in the background.
 cron
 
-# Запускаем основную команду (apache)
+# Start Apache.
 exec "$@"

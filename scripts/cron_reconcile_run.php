@@ -5,6 +5,7 @@ if (PHP_SAPI !== 'cli') {
     exit;
 }
 
+// Enable writes for the scheduled run.
 $argv[] = '--apply';
 
 require __DIR__ . '/cron_reconcile.php';

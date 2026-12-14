@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+*.log
+*.lock
+*.bak
+*.sql.gz
+*.dump
+wa-config/
+wa-cache/
+wa-data/
+wa-log/
+wa-content/
+public_html/
+docker/mysql/init/
+.idea/
+.vscode/

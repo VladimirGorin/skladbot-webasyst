@@ -111,6 +111,7 @@ try {
         'orders_failed' => 0,
     );
 
+    // Compare payload hashes rather than import timestamps.
     $products = $db->query('SELECT id, COALESCE(edit_datetime, create_datetime) AS edit_datetime FROM shop_product ORDER BY id')->fetchAll();
     $states = array();
     foreach ($db->query('SELECT * FROM shop_skladbot_product_sync')->fetchAll() as $state) {
@@ -154,6 +155,7 @@ try {
     usort($queue, function ($a, $b) {
         return ($a['attempts'] <=> $b['attempts']) ?: ($a['id'] <=> $b['id']);
     });
+    // Keep each request within the configured batch size.
     $batch = array_slice($queue, 0, 100);
     if ($batch) {
         try {
